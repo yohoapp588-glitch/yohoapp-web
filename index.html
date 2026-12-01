@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yohoapp — Official Android App</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #151933 0%, #05060C 70%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .card {
+      max-width: 430px;
+      width: 100%;
+      background: rgba(17, 20, 36, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 28px;
+      padding: 36px 24px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+    }
+    .logo {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 16px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #22D3EE, #7C5CFF);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      font-weight: 800;
+      box-shadow: 0 10px 30px rgba(124, 92, 255, 0.45);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(34, 211, 238, 0.15);
+      color: #22D3EE;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+    .notes { color: #94A3B8; font-size: 15px; line-height: 1.5; margin-bottom: 22px; }
+    .features {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      color: #CBD5E1;
+      line-height: 1.85;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 17px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #3B82F6, #7C5CFF);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(124, 92, 255, 0.45);
+    }
+    .btn.update-mode {
+      background: linear-gradient(90deg, #10B981, #059669);
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.45);
+    }
+    .hint { margin-top: 18px; font-size: 12.5px; color: #64748B; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">Y</div>
+    <div class="badge" id="verBadge">Checking version...</div>
+    <h1>Yohoapp</h1>
+    <p class="notes" id="releaseNotes">Real-time Live AI Voice, Encrypted Chat & HD Calling.</p>
+
+    <div class="features">
+      <div>🎙️ <b>Yoho AI Live:</b> Natural real-time voice conversations</div>
+      <div>🔒 <b>E2EE Privacy:</b> Secure personal & group messaging</div>
+      <div>📞 <b>Smart Calling:</b> Crystal-clear audio & video calls</div>
+    </div>
+
+    <a href="#" id="actionBtn" class="btn">⬇️ Download & Install</a>
+    <p class="hint">After downloading, open the APK file and allow "Install unknown apps" to install or update.</p>
+  </div>
+
+  <script>
+    async function initPage() {
+      const params = new URLSearchParams(window.location.search);
+      const userBuild = parseInt(params.get("v") || localStorage.getItem("yoho_installed_build") || "0");
+      const btn = document.getElementById("actionBtn");
+      const badge = document.getElementById("verBadge");
+      const notes = document.getElementById("releaseNotes");
+
+      try {
+        const res = await fetch("version.json?t=" + Date.now());
+        const data = await res.json();
+        btn.href = data.apkUrl;
+        notes.textContent = data.notes;
+
+        if (userBuild > 0 && data.buildNumber > userBuild) {
+          badge.textContent = "🚀 New Update Available • v" + data.version;
+          btn.textContent = "🔄 Update Now (v" + data.version + ")";
+          btn.classList.add("update-mode");
+        } else if (userBuild >= data.buildNumber && userBuild > 0) {
+          badge.textContent = "✅ App is Up to Date • v" + data.version;
+          btn.textContent = "⬇️ Re-install APK (v" + data.version + ")";
+        } else {
+          badge.textContent = "✨ Official Release • v" + data.version;
+          btn.textContent = "⬇️ Download & Install (v" + data.version + ")";
+        }
+
+        btn.addEventListener("click", () => {
+          localStorage.setItem("yoho_installed_build", data.buildNumber);
+        });
+      } catch (e) {
+        badge.textContent = "✨ Official Release • v1.0.0";
+      }
+    }
+    initPage();
+  </script>
+</body>
+</html>
